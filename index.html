@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมจริยธรรมฯ (กรอกข้อมูลหน้าแรก)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f0f4f8;
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            font-size: 1.5rem;
+            margin: 10px 0;
+        }
+
+        /* --- Header Input Form --- */
+        .input-header {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 20px;
+            border: 1px solid #bdc3c7;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .input-group label {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #7f8c8d;
+            margin-bottom: 3px;
+        }
+
+        .input-group input {
+            padding: 10px;
+            border: 1px solid #bdc3c7;
+            border-radius: 5px;
+            font-family: 'Sarabun', sans-serif;
+            font-size: 1rem;
+            background-color: #fafafa;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #3498db;
+            background-color: white;
+        }
+
+        /* --- Score Board --- */
+        .score-board {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(44, 62, 80, 0.95);
+            color: white;
+            padding: 10px 30px;
+            border-radius: 30px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            font-weight: bold;
+            display: flex;
+            gap: 20px;
+            font-size: 1.2rem;
+            border: 2px solid #34495e;
+        }
+
+        /* --- Game Area --- */
+        .game-container {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .alert-box {
+            background-color: #e74c3c;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .question-box {
+            background-color: #34495e;
+            color: #f1c40f;
+            padding: 20px 30px;
+            border-radius: 15px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            width: 90%;
+            border: 2px solid #2c3e50;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            width: 100%;
+            padding-bottom: 50px;
+        }
+
+        .option-btn {
+            background-color: #ffffff;
+            border: 2px solid #bdc3c7;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-family: 'Sarabun', sans-serif;
+            color: #34495e;
+            transition: all 0.2s;
+            text-align: left;
+            line-height: 1.4;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .option-btn:hover {
+            background-color: #ecf0f1;
+            border-color: #3498db;
+            transform: translateY(-2px);
+        }
+
+        /* States */
+        .option-btn.correct { background-color: #d4efdf; border-color: #27ae60; color: #0e6251; font-weight: bold; }
+        .option-btn.wrong { background-color: #fadbd8; border-color: #c0392b; color: #78281f; opacity: 0.8; }
+        
+        /* ขีดฆ่า */
+        .option-btn.crossed-out {
+            text-decoration: line-through;
+            background-color: #ecf0f1;
+            color: #bdc3c7;
+            border-color: #ecf0f1;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+        
+        .option-btn.disabled { pointer-events: none; }
+
+        /* --- Submission / End Screen --- */
+        #submission-area {
+            display: none;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            width: 100%;
+            max-width: 600px;
+            border: 4px solid #f1c40f;
+            margin-top: 20px;
+            animation: fadeIn 0.5s;
+        }
+
+        .student-card {
+            background: #f8f9fa;
+            border: 2px dashed #34495e;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .student-card p {
+            margin: 8px 0;
+            font-size: 1.1rem;
+            color: #2c3e50;
+            border-bottom: 1px solid #ecf0f1;
+            padding-bottom: 5px;
+        }
+        
+        .student-card strong { color: #2980b9; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Responsive */
+        @media (min-width: 768px) { .options-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1024px) { .options-grid { grid-template-columns: repeat(3, 1fr); } }
+    </style>
+</head>
+<body>
+
+    <h1>เกมจับคู่: จริยธรรมและความปลอดภัย</h1>
+
+    <div class="input-header" id="input-form">
+        <div class="input-group">
+            <label>ชื่อ-นามสกุล</label>
+            <input type="text" id="inp-name" placeholder="เช่น นายรักเรียน เพียรศึกษา">
+        </div>
+        <div class="input-group">
+            <label>รหัสนักศึกษา</label>
+            <input type="text" id="inp-id" placeholder="เช่น 68xxxxxxxx">
+        </div>
+        <div class="input-group">
+            <label>หมู่เรียน </label>
+            <input type="text" id="inp-sec" placeholder="เช่น ว.6899">
+        </div>
+    </div>
+    
+    <div class="score-board">
+        <div>เหลือ: <span id="items-left" style="color: #f1c40f;">15</span> ข้อ</div>
+        <div>คะแนน: <span id="score">0</span></div>
+    </div>
+
+    <div id="alert-msg" class="alert-box">
+        ⚠️ ตอบผิด! ข้อนี้จะวนกลับมาให้แก้ตัวใหม่
+    </div>
+
+    <div class="game-container" id="game-area">
+        <div class="question-box" id="question-text">...</div>
+        
+        <div style="width: 100%; text-align: left; margin-bottom: 10px; font-weight: bold; color: #7f8c8d;">
+            เลือกความหมายที่ถูกต้อง:
+        </div>
+
+        <div class="options-grid" id="options-area">
+            </div>
+    </div>
+
+    <div id="submission-area">
+        <h1 style="color: #27ae60; margin: 0;">🎉 Mission Completed! 🎉</h1>
+        <div style="font-size: 1.5rem; margin: 15px 0;">
+            คะแนนสุทธิ: <span id="final-score" style="color: #c0392b; font-weight: bold; font-size: 2rem;">0</span>
+        </div>
+        
+        <div class="student-card">
+            <p><strong>ชื่อ-สกุล:</strong> <span id="final-name">-</span></p>
+            <p><strong>รหัสนักศึกษา:</strong> <span id="final-id">-</span></p>
+            <p><strong>หมู่เรียน:</strong> <span id="final-sec">-</span></p>
+            <p><strong>วันที่ทำรายการ:</strong> <span id="final-date">-</span></p>
+        </div>
+
+        <p style="color: #e74c3c; font-weight: bold;">*แคปเจอร์หน้าจอนี้เพื่อส่งงานอาจารย์</p>
+    </div>
+
+    <script>
+        // ข้อมูล 15 ข้อ
+        const rawData = [
+            { id: 1, keyword: "จริยธรรม (Ethics)", meaning: "กฎเกณฑ์แห่งความประพฤติหรือความมีสามัญสำนึกที่ดีต่อสังคม" },
+            { id: 2, keyword: "ความเป็นส่วนตัว (Privacy)", meaning: "สิทธิ์ที่เจ้าของสามารถควบคุมสารสนเทศของตนเองในการเปิดเผยต่อผู้อื่น" },
+            { id: 3, keyword: "ความถูกต้อง (Accuracy)", meaning: "ความน่าเชื่อถือของข้อมูลว่าเป็นข้อมูลดั้งเดิม ไม่ถูกแก้ไขโดยไม่ได้รับอนุญาต" },
+            { id: 4, keyword: "ความเป็นเจ้าของ (Property)", meaning: "สิทธิ์ในการครอบครองทรัพย์สินทางปัญญา เช่น ลิขสิทธิ์ซอฟต์แวร์" },
+            { id: 5, keyword: "การเข้าถึงข้อมูล (Accessibility)", meaning: "การกำหนดสิทธิ์การเข้าใช้งานระบบเพื่อป้องกันผู้ไม่มีส่วนเกี่ยวข้อง" },
+            { id: 6, keyword: "ความพร้อมใช้งาน (Availability)", meaning: "ความสามารถในการให้บริการข้อมูลเมื่อต้องการใช้งานตลอดเวลา" },
+            { id: 7, keyword: "ความลับ (Confidentiality)", meaning: "การอนุญาตให้เฉพาะผู้ที่ได้รับอนุญาตเข้าถึงข้อมูลได้เท่านั้น" },
+            { id: 8, keyword: "มัลแวร์ (Malware)", meaning: "โปรแกรมประสงค์ร้ายที่ออกแบบมาเพื่อเจาะทำลายระบบคอมพิวเตอร์" },
+            { id: 9, keyword: "ไวรัส (Virus)", meaning: "โปรแกรมทำลายระบบที่แพร่กระจายโดยอาศัยไฟล์พาหะหรือมนุษย์เปิดไฟล์" },
+            { id: 10, keyword: "เวิร์ม (Worm)", meaning: "โปรแกรมอันตรายที่แพร่กระจายตัวเองผ่านเครือข่ายได้โดยไม่ต้องอาศัยคน" },
+            { id: 11, keyword: "โทรจัน (Trojan Horse)", meaning: "โปรแกรมร้ายที่แฝงมากับโปรแกรมอื่น เช่น เกม หรือสกรีนเซฟเวอร์" },
+            { id: 12, keyword: "ฟิชชิง (Phishing)", meaning: "การปลอมแปลงอีเมลหรือเว็บเพื่อหลอกเอาข้อมูลสำคัญ เช่น รหัสผ่าน" },
+            { id: 13, keyword: "แรนซัมแวร์ (Ransomware)", meaning: "มัลแวร์ที่ทำการเข้ารหัสข้อมูลเพื่อเรียกค่าไถ่เป็นเงินดิจิตอล" },
+            { id: 14, keyword: "สปายแวร์ (Spyware)", meaning: "ซอฟต์แวร์ที่แอบดักจับข้อมูลการใช้งานหรือการกดแป้นพิมพ์ส่งออกไป" },
+            { id: 15, keyword: "การโจมตีแบบ DoS", meaning: "การขัดขวางหรือหน่วงเวลาทำให้ระบบไม่สามารถให้บริการได้ตามปกติ" }
+        ];
+
+        let questionQueue = [];
+        let solvedIds = [];
+        let score = 0;
+        let isAnswering = false;
+
+        // Elements
+        const questionText = document.getElementById('question-text');
+        const optionsArea = document.getElementById('options-area');
+        const scoreDisplay = document.getElementById('score');
+        const itemsLeftDisplay = document.getElementById('items-left');
+        const alertMsg = document.getElementById('alert-msg');
+        
+        // ฟังก์ชันสุ่ม
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function initGame() {
+            // โคลนและสุ่มคิวคำถาม
+            questionQueue = shuffle([...rawData]);
+            solvedIds = [];
+            score = 0;
+            updateStatus();
+            loadQuestion();
+        }
+
+        function updateStatus() {
+            scoreDisplay.textContent = score;
+            itemsLeftDisplay.textContent = questionQueue.length;
+        }
+
+        function loadQuestion() {
+            if (questionQueue.length === 0) {
+                endGame();
+                return;
+            }
+
+            isAnswering = true;
+            alertMsg.style.display = 'none';
+
+            const currentItem = questionQueue[0];
+            
+            questionText.textContent = currentItem.keyword;
+            
+            // Animation
+            questionText.style.opacity = 0;
+            setTimeout(() => { questionText.style.opacity = 1; }, 50);
+
+            renderOptions(currentItem);
+        }
+
+        function renderOptions(correctItem) {
+            optionsArea.innerHTML = '';
+            
+            // สุ่มลำดับตัวเลือกใหม่ทุกครั้ง
+            const allOptions = shuffle([...rawData]); 
+
+            allOptions.forEach(option => {
+                const btn = document.createElement('div');
+                btn.className = 'option-btn';
+                btn.textContent = option.meaning;
+                
+                // ตรวจสอบว่าเคยตอบถูกไปหรือยัง
+                if (solvedIds.includes(option.id)) {
+                    btn.classList.add('crossed-out');
+                } else {
+                    btn.onclick = () => checkAnswer(btn, option, correctItem);
+                }
+                
+                optionsArea.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(btn, selectedOption, correctItem) {
+            if (!isAnswering) return;
+            isAnswering = false;
+
+            const allBtns = document.querySelectorAll('.option-btn');
+            let correctBtn = null;
+
+            // หาปุ่มที่ถูกเพื่อเฉลย
+            allBtns.forEach(b => {
+                if(!b.classList.contains('crossed-out')) b.classList.add('disabled');
+                if(b.textContent === correctItem.meaning) correctBtn = b;
+            });
+
+            if (selectedOption.id === correctItem.id) {
+                // ตอบถูก
+                btn.classList.add('correct');
+                score++;
+                solvedIds.push(correctItem.id);
+                questionQueue.shift(); // นำออกจากคิว
+            } else {
+                // ตอบผิด
+                btn.classList.add('wrong');
+                correctBtn.classList.add('correct'); // เฉลย
+                score--;
+                
+                alertMsg.style.display = 'block';
+
+                // วนกลับไปต่อท้าย
+                const missedItem = questionQueue.shift();
+                questionQueue.push(missedItem);
+            }
+
+            updateStatus();
+
+            setTimeout(() => {
+                loadQuestion();
+            }, 1500);
+        }
+
+        function endGame() {
+            // ซ่อนหน้าเกม
+            document.getElementById('game-area').style.display = 'none';
+            document.querySelector('.score-board').style.display = 'none';
+            document.getElementById('alert-msg').style.display = 'none';
+            
+            // ดึงข้อมูลจาก Input ด้านบน
+            const nameVal = document.getElementById('inp-name').value || "ไม่ได้ระบุ";
+            const idVal = document.getElementById('inp-id').value || "ไม่ได้ระบุ";
+            const secVal = document.getElementById('inp-sec').value || "ไม่ได้ระบุ";
+            
+            // ซ่อนกล่อง Input ด้านบนด้วย เพื่อให้หน้าจอสรุปดูสะอาดตา (หรือจะปล่อยไว้ก็ได้)
+            document.getElementById('input-form').style.display = 'none';
+
+            // แสดงหน้าสรุป
+            const subArea = document.getElementById('submission-area');
+            subArea.style.display = 'block';
+
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-name').textContent = nameVal;
+            document.getElementById('final-id').textContent = idVal;
+            document.getElementById('final-sec').textContent = secVal;
+            document.getElementById('final-date').textContent = new Date().toLocaleString('th-TH');
+
+            subArea.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // เริ่มเกมทันทีที่โหลดหน้าเว็บ
+        initGame();
+
+    </script>
+</body>
+</html>
